@@ -1,0 +1,4 @@
+MSBuild version 17.14.60+43b635718 for .NET Framework
+
+  BookkeeperMDL2 -> D:\a\BookkeeperMDL2-Windows\BookkeeperMDL2-Windows\BookkeeperMDL2\bin\x64\Release\BookkeeperMDL2.exe
+C:\Program Files\Microsoft Visual Studio\2022\Enterprise\MSBuild\Microsoft\VisualStudio\v17.0\AppxPackage\Microsoft.AppXPackage.Targets(3111,5): error APPX1673: App manifest is missing required element 'PhoneIdentity'. [D:\a\BookkeeperMDL2-Windows\BookkeeperMDL2-Windows\BookkeeperMDL2\BookkeeperMDL2.csproj]
