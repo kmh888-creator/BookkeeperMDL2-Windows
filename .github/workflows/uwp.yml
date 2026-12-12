@@ -17,7 +17,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Restore NuGet
-        run: nuget restore BookkeeperMDL2.sln
+        run: nuget restore BookkeeperMDL2.sln -NonInteractive
 
       - name: Generate logo PNG assets
         shell: powershell
@@ -53,25 +53,37 @@ jobs:
         shell: pwsh
         run: |
           $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
-          $msbuild = & $vswhere -latest -requires Microsoft.Component.MSBuild -find MSBuild\**\Bin\MSBuild.exe | Select-Object -First 1
-          echo "msbuild=$msbuild"
-          echo "::set-output name=path::$msbuild"
+          $msbuild = & $vswhere -latest -products * -requires Microsoft.Component.MSBuild -find MSBuild\**\Bin\MSBuild.exe | Select-Object -First 1
+          Write-Host "msbuild=$msbuild"
+          if (-not $msbuild) { throw "MSBuild not found" }
+          "path=$msbuild" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
 
       - name: Build unsigned package
+        shell: pwsh
         run: |
-          & "${{ steps.msbuild.outputs.path }}" BookkeeperMDL2.sln `
+          & "${{ steps.msbuild.outputs.path }}" BookkeeperMDL2\BookkeeperMDL2.csproj `
             /p:Configuration=Release /p:Platform=x64 `
             /p:AppxPackage=true /p:AppxPackageSigningEnabled=false `
-            /p:AppxSymbolPackageEnabled=false /v:minimal
+            /p:AppxBundle=Never /p:AppxSymbolPackageEnabled=false `
+            /p:UapAppxPackageBuildMode=SideloadOnly /p:GenerateAppxPackageOnBuild=true `
+            /p:UseDotNetNativeToolchain=false `
+            /v:minimal
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Collect package
         shell: pwsh
         run: |
-          New-Item -ItemType Directory -Force -Path build
-          $pkg = Get-ChildItem -Recurse -Include *.msix,*.appx BookkeeperMDL2\AppPackages -ErrorAction SilentlyContinue | Select-Object -First 1
-          if ($null -eq $pkg) { Write-Error "No package produced under AppPackages"; exit 1 }
+          New-Item -ItemType Directory -Force -Path build | Out-Null
+          $all = Get-ChildItem -Recurse -Include *.msix,*.appx -Path BookkeeperMDL2 -ErrorAction SilentlyContinue
+          $pkg = $all | Where-Object { $_.Name -notlike '*symbols*' } | Select-Object -First 1
+          if ($null -eq $pkg) {
+            Write-Host "--- files under BookkeeperMDL2 ---"
+            Get-ChildItem -Recurse -Path BookkeeperMDL2 -File | Select-Object -First 200 FullName | Format-Table -AutoSize | Out-String | Write-Host
+            throw "No package produced"
+          }
+          Write-Host "package: $($pkg.FullName) ($($pkg.Length) bytes)"
           Copy-Item $pkg.FullName build\BookkeeperMDL2-unsigned.msix
-          Get-ChildItem build | Format-Table Name,Length
+          Get-ChildItem build | Format-Table Name,Length | Out-String | Write-Host
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
@@ -80,6 +92,7 @@ jobs:
           path: build/BookkeeperMDL2-unsigned.msix
 
       - name: Publish GitHub Release
+        if: success()
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.${{ github.run_number }}
@@ -88,7 +101,7 @@ jobs:
             Windows 10 MDL2 原生 UWP 记账本（未签名 MSIX）。
 
             - 功能：记账、账单详情、常用商品、账户（银行卡 / 微信 / 支付宝 / 羊城通）、币种、归档导出导入
-            - 未签名、未内置证书，需用重签工具或证书签名后安装
+            - 未签名、未内置证书：打开开发者模式后可用 makeappx 解包 + Add-AppxPackage -Register 直接安装
           files: build/BookkeeperMDL2-unsigned.msix
           fail_on_unmatched_files: true
           draft: false
