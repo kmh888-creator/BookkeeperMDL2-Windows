@@ -67,7 +67,7 @@ jobs:
             /p:AppxPackage=true /p:AppxPackageSigningEnabled=false `
             /p:AppxBundle=Never /p:AppxSymbolPackageEnabled=false `
             /p:UapAppxPackageBuildMode=SideloadOnly /p:GenerateAppxPackageOnBuild=true `
-            /p:UseDotNetNativeToolchain=false `
+            /p:UseDotNetNativeToolchain=true `
             /v:minimal 2>&1 | Tee-Object -FilePath build\build.log
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 

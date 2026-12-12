@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Directives xmlns="http://schemas.microsoft.com/netfx/2013/01/metadata">
+  <Application>
+    <Assembly Name="*Application*" Dynamic="Required All" />
+    <Assembly Name="Newtonsoft.Json" Dynamic="Required All" />
+    <Type Name="BookkeeperMDL2.Models.Entry" Dynamic="Required All" />
+    <Type Name="BookkeeperMDL2.Models.Account" Dynamic="Required All" />
+    <Type Name="BookkeeperMDL2.Models.FreqItem" Dynamic="Required All" />
+  </Application>
+</Directives>
