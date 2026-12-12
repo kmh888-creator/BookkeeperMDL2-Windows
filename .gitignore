@@ -1,0 +1,11 @@
+[Bb]in/
+[Oo]bj/
+[Pp]ackages/
+AppPackages/
+*.user
+*.suo
+*.vs/
+*.pdb
+*.appx
+*.msix
+*.pfx
