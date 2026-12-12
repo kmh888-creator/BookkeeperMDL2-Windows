@@ -10,6 +10,7 @@
     <DisplayName>记账本</DisplayName>
     <PublisherDisplayName>BookkeeperMDL2</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
+    <PhoneIdentity PhoneProductId="{8F3A2C71-6B4E-4D2A-9C11-2F8E7B0A1D33}" PhonePublisherId="00000000-0000-0000-0000-000000000000" />
   </Properties>
 
   <Dependencies>
