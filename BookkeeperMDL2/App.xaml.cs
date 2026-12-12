@@ -9,7 +9,6 @@ namespace BookkeeperMDL2
         public App()
         {
             InitializeComponent();
-            Suspending += OnSuspended;
         }
 
         protected override void OnLaunched(LaunchActivatedEventArgs e)
@@ -27,11 +26,6 @@ namespace BookkeeperMDL2
             }
 
             Window.Current.Activate();
-        }
-
-        private void OnSuspended(object sender, SuspendingEventArgs e)
-        {
-            // 本地数据已在每次变更后即时写入 LocalSettings，无需额外挂起处理。
         }
     }
 }
