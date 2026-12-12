@@ -1,4 +1,14 @@
 MSBuild version 17.14.60+43b635718 for .NET Framework
 
   BookkeeperMDL2 -> D:\a\BookkeeperMDL2-Windows\BookkeeperMDL2-Windows\BookkeeperMDL2\bin\x64\Release\BookkeeperMDL2.exe
+  Processing application code
+  Computing application closure and generating interop code
+    Loading 95 modules...
+    Generating code...
+    Interop code generated.
+  Compiling interop code
+  Generating System.Reflection.DispatchProxy proxy code.
+  Cleaning up unreferenced code
+  Generating native code
+  Generating fixups for native code
   BookkeeperMDL2 -> D:\a\BookkeeperMDL2-Windows\BookkeeperMDL2-Windows\BookkeeperMDL2\AppPackages\BookkeeperMDL2_1.0.0.0_x64_Test\BookkeeperMDL2_1.0.0.0_x64.msix
