@@ -19,22 +19,34 @@ jobs:
       - name: Restore NuGet
         run: nuget restore BookkeeperMDL2.sln
 
-      - name: Restore packaged PNG assets from base64
-        shell: pwsh
+      - name: Generate logo PNG assets
+        shell: powershell
         run: |
-          $map = @{
-            ".assets/StoreLogo.b64" = "BookkeeperMDL2/Assets/StoreLogo.png"
-            ".assets/Square150x150Logo.b64" = "BookkeeperMDL2/Assets/Square150x150Logo.png"
-            ".assets/Square44x44Logo.b64" = "BookkeeperMDL2/Assets/Square44x44Logo.png"
-            ".assets/Wide310x150Logo.b64" = "BookkeeperMDL2/Assets/Wide310x150Logo.png"
-            ".assets/SplashScreen.b64" = "BookkeeperMDL2/Assets/SplashScreen.png"
+          Add-Type -AssemblyName System.Drawing
+          $out = "BookkeeperMDL2\Assets"
+          New-Item -ItemType Directory -Force -Path $out | Out-Null
+          function New-Logo($w,$h,$file){
+            $bmp = New-Object System.Drawing.Bitmap($w,$h)
+            $g = [System.Drawing.Graphics]::FromImage($bmp)
+            $g.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::HighQuality
+            $g.Clear([System.Drawing.Color]::FromArgb(255,0,120,215))
+            $brush = [System.Drawing.Brushes]::White
+            $fs = [Math]::Max(10, [Math]::Min($w,$h)/2.4)
+            $font = New-Object System.Drawing.Font("Microsoft YaHei", $fs, [System.Drawing.FontStyle]::Bold)
+            $sf = New-Object System.Drawing.StringFormat
+            $sf.Alignment = [System.Drawing.StringAlignment]::Center
+            $sf.LineAlignment = [System.Drawing.StringAlignment]::Center
+            $rect = New-Object System.Drawing.RectangleF(0,0,$w,$h)
+            $g.DrawString("记", $font, $brush, $rect, $sf)
+            $g.Dispose()
+            $bmp.Save((Join-Path $out $file), [System.Drawing.Imaging.ImageFormat]::Png)
+            $bmp.Dispose()
           }
-          foreach ($k in $map.Keys) {
-            $b64 = (Get-Content -Raw $k).Trim()
-            $dest = $map[$k]
-            New-Item -ItemType Directory -Force -Path (Split-Path $dest -Parent) | Out-Null
-            [IO.File]::WriteAllBytes($dest, [Convert]::FromBase64String($b64))
-          }
+          New-Logo 44 44 "Square44x44Logo.png"
+          New-Logo 150 150 "Square150x150Logo.png"
+          New-Logo 50 50 "StoreLogo.png"
+          New-Logo 310 150 "Wide310x150Logo.png"
+          New-Logo 620 300 "SplashScreen.png"
 
       - name: Resolve MSBuild
         id: msbuild
