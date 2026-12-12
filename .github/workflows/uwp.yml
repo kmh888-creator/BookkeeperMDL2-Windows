@@ -1,0 +1,83 @@
+name: Build Unsigned UWP Package
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Restore NuGet
+        run: nuget restore BookkeeperMDL2.sln
+
+      - name: Restore packaged PNG assets from base64
+        shell: pwsh
+        run: |
+          $map = @{
+            ".assets/StoreLogo.b64" = "BookkeeperMDL2/Assets/StoreLogo.png"
+            ".assets/Square150x150Logo.b64" = "BookkeeperMDL2/Assets/Square150x150Logo.png"
+            ".assets/Square44x44Logo.b64" = "BookkeeperMDL2/Assets/Square44x44Logo.png"
+            ".assets/Wide310x150Logo.b64" = "BookkeeperMDL2/Assets/Wide310x150Logo.png"
+            ".assets/SplashScreen.b64" = "BookkeeperMDL2/Assets/SplashScreen.png"
+          }
+          foreach ($k in $map.Keys) {
+            $b64 = (Get-Content -Raw $k).Trim()
+            $dest = $map[$k]
+            New-Item -ItemType Directory -Force -Path (Split-Path $dest -Parent) | Out-Null
+            [IO.File]::WriteAllBytes($dest, [Convert]::FromBase64String($b64))
+          }
+
+      - name: Resolve MSBuild
+        id: msbuild
+        shell: pwsh
+        run: |
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $msbuild = & $vswhere -latest -requires Microsoft.Component.MSBuild -find MSBuild\**\Bin\MSBuild.exe | Select-Object -First 1
+          echo "msbuild=$msbuild"
+          echo "::set-output name=path::$msbuild"
+
+      - name: Build unsigned package
+        run: |
+          & "${{ steps.msbuild.outputs.path }}" BookkeeperMDL2.sln `
+            /p:Configuration=Release /p:Platform=x64 `
+            /p:AppxPackage=true /p:AppxPackageSigningEnabled=false `
+            /p:AppxSymbolPackageEnabled=false /v:minimal
+
+      - name: Collect package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path build
+          $pkg = Get-ChildItem -Recurse -Include *.msix,*.appx BookkeeperMDL2\AppPackages -ErrorAction SilentlyContinue | Select-Object -First 1
+          if ($null -eq $pkg) { Write-Error "No package produced under AppPackages"; exit 1 }
+          Copy-Item $pkg.FullName build\BookkeeperMDL2-unsigned.msix
+          Get-ChildItem build | Format-Table Name,Length
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: BookkeeperMDL2-unsigned-msix
+          path: build/BookkeeperMDL2-unsigned.msix
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: 记账本 Win10 MDL2 未签名包 v1.0.${{ github.run_number }}
+          body: |
+            Windows 10 MDL2 原生 UWP 记账本（未签名 MSIX）。
+
+            - 功能：记账、账单详情、常用商品、账户（银行卡 / 微信 / 支付宝 / 羊城通）、币种、归档导出导入
+            - 未签名、未内置证书，需用重签工具或证书签名后安装
+          files: build/BookkeeperMDL2-unsigned.msix
+          fail_on_unmatched_files: true
+          draft: false
+          prerelease: false
