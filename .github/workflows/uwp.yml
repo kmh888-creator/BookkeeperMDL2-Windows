@@ -101,21 +101,11 @@ jobs:
           Copy-Item $pkg.FullName build\BookkeeperMDL2-unsigned.msix
           Get-ChildItem build | Format-Table Name,Length | Out-String | Write-Host
 
-      - name: Pack APPX container
+      - name: Produce APPX container
         shell: pwsh
         run: |
-          try {
-            $makeappx = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin" -Recurse -Filter makeappx.exe -ErrorAction SilentlyContinue |
-              Where-Object { $_.DirectoryName -like '*x64*' } | Select-Object -First 1
-            $test = Get-ChildItem -Recurse -Directory -Path BookkeeperMDL2 -Filter '*_x64_Test' -ErrorAction SilentlyContinue | Select-Object -First 1
-            $loose = Get-ChildItem $test.FullName -Directory | Select-Object -First 1
-            Write-Host "packing appx from $($loose.FullName) with $makeappx"
-            & $makeappx pack /d $loose.FullName /p build\BookkeeperMDL2-unsigned.appx /o /nv
-            if ($LASTEXITCODE -ne 0) { throw "makeappx pack failed ($LASTEXITCODE)" }
-          } catch {
-            Write-Host "makeappx path failed ($($_.Exception.Message)); fallback: copy msix container to appx"
-            Copy-Item build\BookkeeperMDL2-unsigned.msix build\BookkeeperMDL2-unsigned.appx -Force
-          }
+          # MSIX 与 APPX 同为 OPC/ZIP 容器，未签名预览包按扩展名复制即可
+          Copy-Item build\BookkeeperMDL2-unsigned.msix build\BookkeeperMDL2-unsigned.appx -Force
           Get-ChildItem build | Format-Table Name,Length | Out-String | Write-Host
 
       - name: Upload artifact
