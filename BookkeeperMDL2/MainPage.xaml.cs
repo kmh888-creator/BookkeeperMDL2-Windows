@@ -98,18 +98,18 @@ namespace BookkeeperMDL2
             var card = new Border { Background = new SolidColorBrush(Light), CornerRadius = new CornerRadius(2), Padding = new Thickness(16, 12, 16, 12) };
             var col = new StackPanel { Spacing = 8 };
 
-            col.Children.Add(Text("本月结余", FontWeight.SemiBold, 14));
-            col.Children.Add(Text((income - expense).ToString("+0.00;-0.00;0.00"), FontWeight.Bold, 26, Accent));
+            col.Children.Add(Text("本月结余", FontWeights.SemiBold, 14));
+            col.Children.Add(Text((income - expense).ToString("+0.00;-0.00;0.00"), FontWeights.Bold, 26, Accent));
 
             var row = new Grid();
             row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             var left = new StackPanel();
-            left.Children.Add(Text("收入", FontWeight.Normal, 12, Gray));
-            left.Children.Add(Text(income.ToString("0.00"), FontWeight.SemiBold, 16, Green));
+            left.Children.Add(Text("收入", FontWeights.Normal, 12, Gray));
+            left.Children.Add(Text(income.ToString("0.00"), FontWeights.SemiBold, 16, Green));
             var right = new StackPanel { HorizontalAlignment = HorizontalAlignment.Right };
-            right.Children.Add(Text("支出", FontWeight.Normal, 12, Gray));
-            right.Children.Add(Text(expense.ToString("0.00"), FontWeight.SemiBold, 16, Red));
+            right.Children.Add(Text("支出", FontWeights.Normal, 12, Gray));
+            right.Children.Add(Text(expense.ToString("0.00"), FontWeights.SemiBold, 16, Red));
             Grid.SetColumn(left, 0);
             Grid.SetColumn(right, 1);
             row.Children.Add(left);
@@ -154,7 +154,7 @@ namespace BookkeeperMDL2
 
             var card = new Border { Background = new SolidColorBrush(Light), CornerRadius = new CornerRadius(2), Padding = new Thickness(16, 12, 16, 12) };
             var col = new StackPanel { Spacing = 12 };
-            col.Children.Add(Text("支出构成", FontWeight.SemiBold, 14));
+            col.Children.Add(Text("支出构成", FontWeights.SemiBold, 14));
             double max = byCat.Max(x => x.Total);
 
             foreach (var g in byCat)
@@ -163,8 +163,8 @@ namespace BookkeeperMDL2
                 var line = new Grid();
                 line.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
                 line.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-                var name = Text(g.Cat, FontWeight.Normal, 13);
-                var amt = Text(g.Total.ToString("0.00"), FontWeight.SemiBold, 13);
+                var name = Text(g.Cat, FontWeights.Normal, 13);
+                var amt = Text(g.Total.ToString("0.00"), FontWeights.SemiBold, 13);
                 Grid.SetColumn(name, 0);
                 Grid.SetColumn(amt, 1);
                 line.Children.Add(name);
@@ -196,7 +196,7 @@ namespace BookkeeperMDL2
                 return;
             }
 
-            FreqPanel.Children.Add(Text("点卡片直接记一笔", FontWeight.Normal, 12, Gray));
+            FreqPanel.Children.Add(Text("点卡片直接记一笔", FontWeights.Normal, 12, Gray));
             foreach (var item in _store.FreqItems)
             {
                 var category = Catalog.Category(item.Category, item.IsIncome);
@@ -239,8 +239,8 @@ namespace BookkeeperMDL2
 
             var card = new Border { Background = new SolidColorBrush(Light), CornerRadius = new CornerRadius(2), Padding = new Thickness(16, 12, 16, 12) };
             var col = new StackPanel { Spacing = 8 };
-            col.Children.Add(Text("数据归档", FontWeight.SemiBold, 14));
-            col.Children.Add(Text("导出归档可发给另一台设备，在同软件里导入读取", FontWeight.Normal, 12, Gray));
+            col.Children.Add(Text("数据归档", FontWeights.SemiBold, 14));
+            col.Children.Add(Text("导出归档可发给另一台设备，在同软件里导入读取", FontWeights.Normal, 12, Gray));
             var buttons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Margin = new Thickness(0, 8, 0, 0) };
             var exportBtn = new Button { Content = "导出归档" };
             exportBtn.Click += async (s, e) => await ExportAsync();
@@ -291,9 +291,9 @@ namespace BookkeeperMDL2
 
             var icon = new FontIcon { Glyph = glyph, FontSize = 20, Foreground = new SolidColorBrush(Accent), Margin = new Thickness(0, 0, 12, 0) };
             var middle = new StackPanel();
-            middle.Children.Add(Text(title, FontWeight.SemiBold, 14));
+            middle.Children.Add(Text(title, FontWeights.SemiBold, 14));
             if (!string.IsNullOrWhiteSpace(subtitle))
-                middle.Children.Add(Text(subtitle, FontWeight.Normal, 12, Gray));
+                middle.Children.Add(Text(subtitle, FontWeights.Normal, 12, Gray));
 
             Grid.SetColumn(icon, 0);
             Grid.SetColumn(middle, 1);
@@ -302,7 +302,7 @@ namespace BookkeeperMDL2
 
             if (!string.IsNullOrWhiteSpace(amountText))
             {
-                var amt = Text(amountText, FontWeight.SemiBold, 14, amountColor);
+                var amt = Text(amountText, FontWeights.SemiBold, 14, amountColor);
                 Grid.SetColumn(amt, 2);
                 grid.Children.Add(amt);
             }
@@ -372,8 +372,9 @@ namespace BookkeeperMDL2
             var row = new Grid();
             row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            var l = Text(label, FontWeight.Normal, 12, Gray);
-            var v = Text(value, FontWeight.SemiBold, 14) { HorizontalAlignment = HorizontalAlignment.Right };
+            var l = Text(label, FontWeights.Normal, 12, Gray);
+            var v = Text(value, FontWeights.SemiBold, 14);
+            v.HorizontalAlignment = HorizontalAlignment.Right;
             Grid.SetColumn(l, 0);
             Grid.SetColumn(v, 1);
             row.Children.Add(l);
@@ -402,7 +403,7 @@ namespace BookkeeperMDL2
             // 常用商品快捷区
             if (_store.FreqItems.Count > 0)
             {
-                content.Children.Add(Text("常用商品 · 点一下直接记账", FontWeight.Normal, 12, Gray));
+                content.Children.Add(Text("常用商品 · 点一下直接记账", FontWeights.Normal, 12, Gray));
                 foreach (var item in _store.FreqItems)
                 {
                     var quick = new Border { Background = new SolidColorBrush(Light), Padding = new Thickness(12, 8, 12, 8), Margin = new Thickness(0, 2, 0, 2) };
@@ -411,8 +412,8 @@ namespace BookkeeperMDL2
                     qrow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
                     var qi = new FontIcon { Glyph = Catalog.Category(item.Category, item.IsIncome).Glyph, Foreground = new SolidColorBrush(Accent), Margin = new Thickness(0, 0, 10, 0) };
                     var qm = new StackPanel();
-                    qm.Children.Add(Text(item.Name, FontWeight.SemiBold, 14));
-                    qm.Children.Add(Text($"{item.Category} · {AmountText(item.Currency, item.Amount, item.IsIncome)}", FontWeight.Normal, 12, Gray));
+                    qm.Children.Add(Text(item.Name, FontWeights.SemiBold, 14));
+                    qm.Children.Add(Text($"{item.Category} · {AmountText(item.Currency, item.Amount, item.IsIncome)}", FontWeights.Normal, 12, Gray));
                     Grid.SetColumn(qi, 0);
                     Grid.SetColumn(qm, 1);
                     qrow.Children.Add(qi);
@@ -421,7 +422,7 @@ namespace BookkeeperMDL2
                     quick.Tapped += (s, e) => RecordFreq(item);
                     content.Children.Add(quick);
                 }
-                content.Children.Add(Text("或手动填写", FontWeight.Normal, 12, Gray));
+                content.Children.Add(Text("或手动填写", FontWeights.Normal, 12, Gray));
             }
 
             // 支出 / 收入
@@ -448,10 +449,10 @@ namespace BookkeeperMDL2
             curCombo.SelectionChanged += (s, e) => currency = Catalog.Currencies[curCombo.SelectedIndex].Code;
 
             var accountPanel = new StackPanel { Spacing = 4 };
-            content.Children.Add(Text("选择账户", FontWeight.Normal, 12, Gray));
+            content.Children.Add(Text("选择账户", FontWeights.Normal, 12, Gray));
             if (_store.Accounts.Count == 0)
             {
-                accountPanel.Children.Add(Text("还没有账户，先到「账户」页添加", FontWeight.Normal, 12, Gray));
+                accountPanel.Children.Add(Text("还没有账户，先到「账户」页添加", FontWeights.Normal, 12, Gray));
             }
             else
             {
@@ -596,7 +597,7 @@ namespace BookkeeperMDL2
                 Content = new StackPanel { Spacing = 10 },
             };
             var content = (StackPanel)dialog.Content;
-            content.Children.Add(Text("金额、分类先存好，支付方式记账时再选", FontWeight.Normal, 12, Gray));
+            content.Children.Add(Text("金额、分类先存好，支付方式记账时再选", FontWeights.Normal, 12, Gray));
 
             var typeRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 16 };
             var rbExp = new RadioButton { Content = "支出", IsChecked = true, GroupName = "freqType" };
