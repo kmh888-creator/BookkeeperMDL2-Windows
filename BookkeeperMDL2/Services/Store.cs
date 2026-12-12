@@ -14,11 +14,27 @@ namespace BookkeeperMDL2.Services
         private const string KeyAccounts = "accounts";
         private const string KeyFreq = "freqItems";
 
-        private readonly ApplicationDataContainer _settings = ApplicationData.Current.LocalSettings;
+        private ApplicationDataContainer _settings;
+        private bool _settingsAvailable;
 
         public List<Entry> Entries { get; } = new List<Entry>();
         public List<Account> Accounts { get; } = new List<Account>();
         public List<FreqItem> FreqItems { get; } = new List<FreqItem>();
+
+        public Store()
+        {
+            // 某些开发模式 / 受限环境下状态存储不可用，此时退化为内存模式，绝不抛异常
+            try
+            {
+                _settings = ApplicationData.Current.LocalSettings;
+                _settingsAvailable = true;
+            }
+            catch
+            {
+                _settings = null;
+                _settingsAvailable = false;
+            }
+        }
 
         public void Load()
         {
@@ -112,6 +128,7 @@ namespace BookkeeperMDL2.Services
 
         private T Read<T>(string key) where T : class
         {
+            if (!_settingsAvailable || _settings == null) return null;
             if (!_settings.Values.ContainsKey(key)) return null;
             var raw = _settings.Values[key] as string;
             if (string.IsNullOrWhiteSpace(raw)) return null;
@@ -121,7 +138,9 @@ namespace BookkeeperMDL2.Services
 
         private void Write<T>(string key, T value)
         {
-            _settings.Values[key] = JsonConvert.SerializeObject(value);
+            if (!_settingsAvailable || _settings == null) return;
+            try { _settings.Values[key] = JsonConvert.SerializeObject(value); }
+            catch { /* 状态存储不可用时静默跳过 */ }
         }
     }
 }

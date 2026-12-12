@@ -1,6 +1,8 @@
+using System;
 using Windows.ApplicationModel.Activation;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
+using Windows.UI.Xaml.Media;
 
 namespace BookkeeperMDL2
 {
@@ -9,23 +11,44 @@ namespace BookkeeperMDL2
         public App()
         {
             InitializeComponent();
+            UnhandledException += OnUnhandledException;
+        }
+
+        private static void OnUnhandledException(object sender, Windows.UI.Xaml.UnhandledExceptionEventArgs e)
+        {
+            // 不让单个异常拖垮整个进程，保留界面存活
+            e.Handled = true;
         }
 
         protected override void OnLaunched(LaunchActivatedEventArgs e)
         {
-            var root = Window.Current.Content as Frame;
-            if (root == null)
+            try
             {
-                root = new Frame();
-                Window.Current.Content = root;
-            }
+                var root = Window.Current.Content as Frame;
+                if (root == null)
+                {
+                    root = new Frame();
+                    Window.Current.Content = root;
+                }
 
-            if (root.Content == null)
+                if (root.Content == null)
+                {
+                    root.Navigate(typeof(MainPage));
+                }
+
+                Window.Current.Activate();
+            }
+            catch (Exception ex)
             {
-                root.Navigate(typeof(MainPage));
+                Window.Current.Content = new TextBlock
+                {
+                    Text = "启动失败：" + ex.Message,
+                    Foreground = new SolidColorBrush(Windows.UI.Colors.Red),
+                    Margin = new Thickness(24),
+                    TextWrapping = TextWrapping.Wrap,
+                };
+                Window.Current.Activate();
             }
-
-            Window.Current.Activate();
         }
     }
 }
