@@ -71,8 +71,8 @@ jobs:
             /v:minimal 2>&1 | Tee-Object -FilePath build\build.log
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-      - name: Commit build log on failure [skip ci]
-        if: failure()
+      - name: Commit build log [always]
+        if: always()
         shell: pwsh
         run: |
           git config user.name "ci-bot"
@@ -87,12 +87,15 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path build | Out-Null
+          Write-Host "=== all candidate packages under checkout ==="
+          Get-ChildItem -Recurse -Include *.msix,*.appx -Path . -ErrorAction SilentlyContinue |
+            ForEach-Object { Write-Host "$($_.FullName)  $($_.Length)" }
           $all = Get-ChildItem -Recurse -Include *.msix,*.appx -Path BookkeeperMDL2 -ErrorAction SilentlyContinue
-          $pkg = $all | Where-Object { $_.Name -notlike '*symbols*' } | Select-Object -First 1
+          $pkg = $all | Where-Object { $_.Name -like 'BookkeeperMDL2*' -and $_.Name -notlike '*symbols*' } | Select-Object -First 1
           if ($null -eq $pkg) {
             Write-Host "--- files under BookkeeperMDL2 ---"
-            Get-ChildItem -Recurse -Path BookkeeperMDL2 -File | Select-Object -First 200 FullName | Format-Table -AutoSize | Out-String | Write-Host
-            throw "No package produced"
+            Get-ChildItem -Recurse -Path BookkeeperMDL2 -File | Select-Object -First 300 FullName | Format-Table -AutoSize | Out-String | Write-Host
+            throw "No BookkeeperMDL2 package produced"
           }
           Write-Host "package: $($pkg.FullName) ($($pkg.Length) bytes)"
           Copy-Item $pkg.FullName build\BookkeeperMDL2-unsigned.msix
