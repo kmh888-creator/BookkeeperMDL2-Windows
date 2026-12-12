@@ -91,7 +91,7 @@ jobs:
           Get-ChildItem -Recurse -Include *.msix,*.appx -Path . -ErrorAction SilentlyContinue |
             ForEach-Object { Write-Host "$($_.FullName)  $($_.Length)" }
           $all = Get-ChildItem -Recurse -Include *.msix,*.appx -Path BookkeeperMDL2 -ErrorAction SilentlyContinue
-          $pkg = $all | Where-Object { $_.Name -like 'BookkeeperMDL2*' -and $_.Name -notlike '*symbols*' } | Select-Object -First 1
+          $pkg = $all | Where-Object { $_.Name -like 'BookkeeperMDL2*' -and $_.Name -notlike '*symbols*' -and $_.Extension -eq '.msix' } | Select-Object -First 1
           if ($null -eq $pkg) {
             Write-Host "--- files under BookkeeperMDL2 ---"
             Get-ChildItem -Recurse -Path BookkeeperMDL2 -File | Select-Object -First 300 FullName | Format-Table -AutoSize | Out-String | Write-Host
@@ -101,11 +101,27 @@ jobs:
           Copy-Item $pkg.FullName build\BookkeeperMDL2-unsigned.msix
           Get-ChildItem build | Format-Table Name,Length | Out-String | Write-Host
 
+      - name: Pack APPX container
+        shell: pwsh
+        run: |
+          $makeappx = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin" -Recurse -Filter makeappx.exe -ErrorAction SilentlyContinue |
+            Where-Object { $_.DirectoryName -like '*x64*' } | Select-Object -First 1
+          if ($null -eq $makeappx) { throw "makeappx.exe not found" }
+          $test = Get-ChildItem -Recurse -Directory -Path BookkeeperMDL2 -Filter '*_x64_Test' -ErrorAction SilentlyContinue | Select-Object -First 1
+          if ($null -eq $test) { throw "Test loose folder not found" }
+          $loose = Get-ChildItem $test.FullName -Directory | Select-Object -First 1
+          Write-Host "packing appx from $($loose.FullName)"
+          & $makeappx pack /d $loose.FullName /p build\BookkeeperMDL2-unsigned.appx /o /nv
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Get-ChildItem build | Format-Table Name,Length | Out-String | Write-Host
+
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: BookkeeperMDL2-unsigned-msix
-          path: build/BookkeeperMDL2-unsigned.msix
+          name: BookkeeperMDL2-unsigned-packages
+          path: |
+            build/BookkeeperMDL2-unsigned.msix
+            build/BookkeeperMDL2-unsigned.appx
 
       - name: Publish GitHub Release
         if: success()
@@ -114,11 +130,13 @@ jobs:
           tag_name: v1.0.${{ github.run_number }}
           name: 记账本 Win10 MDL2 未签名包 v1.0.${{ github.run_number }}
           body: |
-            Windows 10 MDL2 原生 UWP 记账本（未签名 MSIX）。
+            Windows 10 MDL2 原生 UWP 记账本（未签名，MSIX + APPX 双格式）。
 
             - 功能：记账、账单详情、常用商品、账户（银行卡 / 微信 / 支付宝 / 羊城通）、币种、归档导出导入
-            - 未签名、未内置证书：打开开发者模式后可用 makeappx 解包 + Add-AppxPackage -Register 直接安装
-          files: build/BookkeeperMDL2-unsigned.msix
+            - 未签名、未内置证书：打开开发者模式后可用 makeappx 解包 + Add-AppxPackage -Register 直接安装；正式安装需自行签名
+          files: |
+            build/BookkeeperMDL2-unsigned.msix
+            build/BookkeeperMDL2-unsigned.appx
           fail_on_unmatched_files: true
           draft: false
           prerelease: false
